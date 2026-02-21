@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Kulani Mabasa · Bento invoice</title>
+    <!-- Tailwind + html2pdf -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        /* editable fields – subtle pink dashed */
+        [contenteditable="true"] {
+            background: rgba(255, 240, 245, 0.3);
+            border-bottom: 1px dashed #f9a8d4;
+            min-width: 60px;
+            display: inline-block;
+            outline: none;
+            padding: 0 4px;
+            border-radius: 3px;
+        }
+        [contenteditable="true"]:hover {
+            background: #fff0f7;
+            border-bottom: 1px solid #ec4899;
+        }
+        .line-item-row td [contenteditable="true"] {
+            width: 100%;
+            background: white;
+            border-bottom: 1px dashed #fbcfe8;
+        }
+        /* bento grid helper – lists as clean blocks */
+        .bento-list {
+            @apply space-y-1 text-sm;
+        }
+        .bento-list-item {
+            @apply flex items-start gap-2 text-gray-700;
+        }
+        .bento-label {
+            @apply font-medium text-pink-600 w-24 shrink-0;
+        }
+        /* table styles */
+        .invoice-card {
+            transition: box-shadow 0.2s;
+        }
+        .no-pdf {
+            /* used for buttons hidden during export */
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans antialiased p-4 md:p-6 flex flex-col items-center">
+
+    <!-- MAIN INVOICE – BENTO ALIGNMENT, LISTS EVERYWHERE -->
+    <div id="invoiceCapture" class="max-w-4xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-200 invoice-card">
+
+        <!-- HEADER: pink gradient + logo + qualifications as bento row -->
+        <div class="bg-gradient-to-r from-pink-600 to-pink-400 px-8 py-6 text-white flex flex-wrap items-start gap-6">
+            <!-- logo block -->
+            <div class="bg-white p-1 rounded-xl shadow-md w-28 h-28 flex items-center justify-center shrink-0">
+                <img src="logo.png" alt="Dr Kulani Mabasa" class="max-w-full max-h-full object-contain" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'80\' height=\'80\' viewBox=\'0 0 100 100\'%3E%3Ccircle cx=\'50\' cy=\'50\' r=\'45\' fill=\'%23ec4899\' /%3E%3Ctext x=\'50\' y=\'70\' font-size=\'45\' text-anchor=\'middle\' fill=\'white\' font-family=\'Arial\'%3E⚕%3C/text%3E%3C/svg%3E';">
+            </div>
+
+            <!-- MAIN PRACTICE LIST (bento style) - all contact as list -->
+            <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- left list: name & speciality -->
+                <div class="bento-list">
+                    <div class="bento-list-item"><span class="bento-label">Name</span> <span contenteditable="true" class="font-semibold">Dr Kulani Mabasa</span></div>
+                    <div class="bento-list-item"><span class="bento-label">Speciality</span> <span contenteditable="true">Paediatrics</span></div>
+                    <div class="bento-list-item"><span class="bento-label">Practice</span> <span contenteditable="true">Crestcare Zoutpansberg</span></div>
+                    <div class="bento-list-item"><span class="bento-label">Telephone</span> <span contenteditable="true">+27 (15) 880 2254</span></div>
+                </div>
+                <!-- right list: mobile, email, qualifications -->
+                <div class="bento-list">
+                    <div class="bento-list-item"><span class="bento-label">Mobile</span> <span contenteditable="true">+27 (72) 298 8412</span></div>
+                    <div class="bento-list-item"><span class="bento-label">Email</span> <span contenteditable="true">nwamkhayisi@yahoo.com</span></div>
+                    <div class="bento-list-item"><span class="bento-label">Qualifications</span> <span contenteditable="true">MBChB (WITS) · FC Paed (SA) · DCH (SA)</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INVOICE METADATA as bento list (row style) -->
+        <div class="px-8 pt-6 flex flex-wrap gap-8 items-center border-b border-pink-100 pb-3">
+            <div class="bento-list-item"><span class="bento-label text-pink-600">Invoice #</span> <span contenteditable="true" class="font-mono">INV-2025-042</span></div>
+            <div class="bento-list-item"><span class="bento-label text-pink-600">Date</span> <span contenteditable="true">2025-03-21</span></div>
+            <div class="bento-list-item"><span class="bento-label text-pink-600">Due date</span> <span contenteditable="true">2025-04-20</span></div>
+            <div class="bento-list-item"><span class="bento-label text-pink-600">Patient</span> <span contenteditable="true">Ethan Vermeulen (MRN 2241)</span></div>
+        </div>
+
+        <!-- ITEMS TABLE (with bento-aligned header) -->
+        <div class="px-8 mt-5 overflow-x-auto">
+            <table class="w-full text-sm border-collapse">
+                <thead class="bg-pink-100 text-pink-900 uppercase text-xs">
+                    <tr>
+                        <th class="py-3 pl-2 text-left">Item / service</th>
+                        <th class="py-3 text-left">Description</th>
+                        <th class="py-3 text-center">Qty</th>
+                        <th class="py-3 text-right pr-2">Unit price (ZAR)</th>
+                        <th class="py-3 text-right pr-4">Line total</th>
+                        <th class="py-3 text-center w-8 no-pdf"></th>
+                    </tr>
+                </thead>
+                <tbody id="invoiceItemsBody" class="divide-y divide-pink-100">
+                    <!-- dynamic rows -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ADD ITEM + DISCOUNT (both inside no-pdf, hidden during PDF) -->
+        <div class="px-8 mt-3 flex flex-wrap items-center gap-4 no-pdf">
+            <button id="addItemBtn" class="bg-pink-600 hover:bg-pink-700 text-white text-sm font-medium py-2 px-4 rounded-lg shadow flex items-center gap-1 transition">
+                ➕ Add item
+            </button>
+            <div class="flex-1"></div>
+            <div class="flex items-center gap-2 bg-pink-50 px-4 py-2 rounded-lg">
+                <span class="font-medium text-gray-600">Discount (%)</span>
+                <span contenteditable="true" id="discountPercent" class="editable-discount font-semibold text-pink-800 border border-pink-200 px-2 py-1 rounded bg-white w-16 text-center">0</span>
+            </div>
+        </div>
+
+        <!-- TOTALS (right aligned, bento card) -->
+        <div class="px-8 mt-4 flex justify-end">
+            <div class="w-72 bg-pink-50 p-4 rounded-xl border border-pink-200 space-y-2">
+                <div class="flex justify-between text-sm"><span>Subtotal</span> <span id="subtotalDisplay" class="font-mono font-medium">ZAR 0.00</span></div>
+                <div class="flex justify-between text-sm"><span>Discount (<span id="discountPercentLabel">0</span>%)</span> <span id="discountAmountDisplay" class="font-mono text-pink-800">- ZAR 0.00</span></div>
+                <div class="flex justify-between text-base font-bold border-t border-pink-200 pt-2"><span>Total Due</span> <span id="totalDisplay" class="font-mono text-pink-800">ZAR 0.00</span></div>
+            </div>
+        </div>
+
+        <!-- ABOUT ME section as bento list (moved to bottom, clean) -->
+        <div class="px-8 mt-6 border-t border-pink-200 pt-4">
+            <div class="bento-list-item"><span class="bento-label text-pink-700">About me</span>
+                <span contenteditable="true" class="flex-1 text-gray-600 bg-pink-50/30 p-2 rounded">Compassionate and dedicated Paediatrician with years of experience in providing comprehensive healthcare to children from infancy through adolescence. Skilled in diagnosing and treating various medical conditions, promoting preventive care, and fostering healthy lifestyles. With Multiple language education, she has excellent communication and interpersonal skills with a strong commitment to patient-centred care.</span>
+            </div>
+        </div>
+
+        <!-- BOTTOM BENTO GRID: BANK DETAILS (list) + TERMS (list) side by side -->
+        <div class="px-8 mt-6 pb-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- BANKING DETAILS as list -->
+            <div class="bg-pink-50/60 p-4 rounded-xl border border-pink-200">
+                <h3 class="font-bold text-pink-700 mb-2 flex items-center gap-1">🏦 Banking details</h3>
+                <div class="bento-list">
+                    <div class="bento-list-item"><span class="bento-label text-sm">Bank</span> <span contenteditable="true">First National Bank</span></div>
+                    <div class="bento-list-item"><span class="bento-label text-sm">Account holder</span> <span contenteditable="true">Dr Kulani Mabasa</span></div>
+                    <div class="bento-list-item"><span class="bento-label text-sm">Account number</span> <span contenteditable="true">62842058734</span></div>
+                    <div class="bento-list-item"><span class="bento-label text-sm">Branch code</span> <span contenteditable="true">250655</span></div>
+                    <div class="bento-list-item"><span class="bento-label text-sm">Account type</span> <span contenteditable="true">Business Cheque</span></div>
+                    <div class="bento-list-item"><span class="bento-label text-sm">Reference</span> <span contenteditable="true">Invoice # (patient name)</span></div>
+                </div>
+            </div>
+
+            <!-- TERMS & CONDITIONS as list -->
+            <div class="bg-pink-50/60 p-4 rounded-xl border border-pink-200">
+                <h3 class="font-bold text-pink-700 mb-2 flex items-center gap-1">📋 Terms & conditions</h3>
+                <div class="bento-list">
+                    <div class="bento-list-item"><span class="bento-label text-sm">1.</span> <span contenteditable="true">Payment due within 30 days of invoice date.</span></div>
+                    <div class="bento-list-item"><span class="bento-label text-sm">2.</span> <span contenteditable="true">Use invoice number as payment reference.</span></div>
+                    <div class="bento-list-item"><span class="bento-label text-sm">3.</span> <span contenteditable="true">Interest 2% per month on overdue amounts.</span></div>
+                    <div class="bento-list-item"><span class="bento-label text-sm">4.</span> <span contenteditable="true">Invoice reflects services by Dr Kulani Mabasa.</span></div>
+                    <div class="bento-list-item"><span class="bento-label text-sm">5.</span> <span contenteditable="true">For queries: +27 (15) 880 2254</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- tiny footer (optional, also editable list-style) -->
+        <div class="px-8 pb-4 text-right text-gray-400 text-[10px] border-t border-pink-100 pt-2">
+            <span contenteditable="true">Thank you for choosing compassionate care · Dr Kulani Mabasa</span>
+        </div>
+    </div>  <!-- end invoiceCapture -->
+
+    <!-- SAVE PDF BUTTON (outside capture) -->
+    <div class="mt-6 flex justify-center gap-4">
+        <button id="savePdfBtn" class="bg-pink-700 hover:bg-pink-800 text-white font-semibold py-3 px-8 rounded-xl shadow-lg transition text-lg flex items-center gap-2">
+            📄 Save as PDF (after editing)
+        </button>
+        <span class="text-sm text-gray-500 self-center">↗️ Edit lists, add items, then save</span>
+    </div>
+
+    <script>
+        (function() {
+            // Default items (professional)
+            const defaultItems = [
+                { item: "Consultation", desc: "Paediatric assessment (follow-up)", qty: 1, price: 850.00 },
+                { item: "Vaccination", desc: "Hexaxim / DTaP-IPV-Hib-HepB", qty: 1, price: 520.00 },
+                { item: "Peak flow meter", desc: "Mini-Wright standard", qty: 1, price: 375.00 },
+                { item: "Telephonic review", desc: "After-hours parents consult", qty: 2, price: 220.00 }
+            ];
+
+            const tbody = document.getElementById('invoiceItemsBody');
+            const discountPercentEl = document.getElementById('discountPercent');
+            const subtotalSpan = document.getElementById('subtotalDisplay');
+            const discountAmountSpan = document.getElementById('discountAmountDisplay');
+            const totalSpan = document.getElementById('totalDisplay');
+            const discountLabel = document.getElementById('discountPercentLabel');
+
+            function refreshTotals() {
+                let subtotal = 0;
+                const rows = document.querySelectorAll('#invoiceItemsBody .line-item-row');
+                rows.forEach(row => {
+                    const qty = parseFloat(row.querySelector('.editable-qty')?.innerText.replace(/[^\d.-]/g, '')) || 0;
+                    const price = parseFloat(row.querySelector('.editable-unitprice')?.innerText.replace(/[^\d.-]/g, '')) || 0;
+                    const lineTotal = qty * price;
+                    subtotal += lineTotal;
+                    const lineCell = row.querySelector('.line-total-cell');
+                    if (lineCell) lineCell.innerText = `ZAR ${lineTotal.toFixed(2)}`;
+                });
+
+                let discountPercent = parseFloat(discountPercentEl.innerText.replace(/[^\d.-]/g, '')) || 0;
+                if (discountPercent > 100) discountPercent = 100;
+                if (discountPercent < 0) discountPercent = 0;
+                discountLabel.innerText = discountPercent;
+                const discountAmount = subtotal * (discountPercent / 100);
+                const total = subtotal - discountAmount;
+
+                subtotalSpan.innerText = `ZAR ${subtotal.toFixed(2)}`;
+                discountAmountSpan.innerText = `- ZAR ${discountAmount.toFixed(2)}`;
+                totalSpan.innerText = `ZAR ${total.toFixed(2)}`;
+            }
+
+            function createRow(itemData = { item: '', desc: '', qty: 1, price: 0 }) {
+                const row = document.createElement('tr');
+                row.className = 'line-item-row hover:bg-pink-50/40';
+
+                const qtyVal = itemData.qty || 1;
+                const priceVal = itemData.price || 0;
+
+                row.innerHTML = `
+                    <td class="py-2 pl-2"><span contenteditable="true" class="editable-item-name w-full block">${itemData.item || 'New service'}</span></td>
+                    <td class="py-2"><span contenteditable="true" class="editable-desc w-full block">${itemData.desc || 'description'}</span></td>
+                    <td class="py-2 text-center"><span contenteditable="true" class="editable-qty inline-block w-12 text-center border-b border-dashed border-pink-200">${qtyVal}</span></td>
+                    <td class="py-2 text-right"><span contenteditable="true" class="editable-unitprice inline-block w-20 text-right border-b border-dashed border-pink-200 pr-2">${priceVal.toFixed(2)}</span></td>
+                    <td class="py-2 text-right font-medium line-total-cell pr-4">ZAR ${(qtyVal * priceVal).toFixed(2)}</td>
+                    <td class="py-2 text-center no-pdf">
+                        <button class="delete-row-btn text-pink-500 hover:text-pink-700 text-lg leading-5 font-bold" title="remove item">✕</button>
+                    </td>
+                `;
+
+                const qtySpan = row.querySelector('.editable-qty');
+                const priceSpan = row.querySelector('.editable-unitprice');
+                const deleteBtn = row.querySelector('.delete-row-btn');
+
+                [qtySpan, priceSpan].forEach(el => {
+                    el.addEventListener('input', refreshTotals);
+                    el.addEventListener('blur', function() {
+                        let val = parseFloat(this.innerText.replace(/[^\d.-]/g, ''));
+                        if (isNaN(val) || val < 0) val = 0;
+                        if (el.classList.contains('editable-qty') && val % 1 !==0) val = Math.max(1, Math.round(val));
+                        if (el.classList.contains('editable-unitprice')) val = parseFloat(val).toFixed(2);
+                        this.innerText = val;
+                        refreshTotals();
+                    });
+                });
+
+                deleteBtn.addEventListener('click', function() {
+                    row.remove();
+                    refreshTotals();
+                });
+
+                return row;
+            }
+
+            defaultItems.forEach(item => {
+                tbody.appendChild(createRow({ item: item.item, desc: item.desc, qty: item.qty, price: item.price }));
+            });
+
+            document.getElementById('addItemBtn').addEventListener('click', function() {
+                tbody.appendChild(createRow({ item: 'New procedure', desc: '', qty: 1, price: 0.00 }));
+                refreshTotals();
+            });
+
+            discountPercentEl.addEventListener('input', refreshTotals);
+            discountPercentEl.addEventListener('blur', function() {
+                let val = parseFloat(this.innerText.replace(/[^\d.-]/g, '')) || 0;
+                if (val < 0) val = 0;
+                if (val > 100) val = 100;
+                this.innerText = val;
+                refreshTotals();
+            });
+
+            refreshTotals();
+
+            // PDF generation (hide .no-pdf)
+            document.getElementById('savePdfBtn').addEventListener('click', function() {
+                const capture = document.getElementById('invoiceCapture');
+                const noPdfElements = capture.querySelectorAll('.no-pdf');
+                noPdfElements.forEach(el => el.style.display = 'none');
+
+                const opt = {
+                    margin:        [0.4, 0.4, 0.4, 0.4],
+                    filename:     `Dr_Kulani_Mabasa_invoice_${new Date().toISOString().slice(0,10)}.pdf`,
+                    image:        { type: 'jpeg', quality: 0.98 },
+                    html2canvas:  { scale: 2, letterRendering: true, useCORS: true, logging: false },
+                    jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+                };
+
+                const btn = this;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '⏳ generating PDF...';
+                btn.disabled = true;
+
+                html2pdf().set(opt).from(capture).save().then(() => {
+                    noPdfElements.forEach(el => el.style.display = '');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }).catch(err => {
+                    alert('PDF error, but you can print from browser.');
+                    console.warn(err);
+                    noPdfElements.forEach(el => el.style.display = '');
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                });
+            });
+        })();
+    </script>
+
+    <!-- note about bento & logo -->
+    <div class="mt-4 max-w-4xl w-full text-xs text-gray-400 flex justify-between px-4">
+        <span>✅ Bento lists: all details aligned. Edit any text. Add items, then save PDF (buttons disappear).</span>
+        <span>logo.png from folder (fallback icon if missing).</span>
+    </div>
+</body>
+</html>
